@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "LoginLineup": {
+      "commandName": "Project"
+    },
+    "Startup": {
+      "commandName": "Project",
+      "commandLineArgs": "/startup"
+    },
+    "Bench": {
+      "commandName": "Project",
+      "commandLineArgs": "/bench"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# LoginLineup
+
+LoginLineup is a Windows startup manager that lets you group startup apps into lists, choose when they run, and control their launch order. You can keep an everyday list that runs at sign-in and choose other lists for work, gaming, or whatever you’re doing that day.
+
+## Build and run
+
+You’ll need Windows and the .NET 11 SDK. LoginLineup is a Windows Forms project targeting `net11.0-windows`.
+
+From the repository root, run these commands in PowerShell.
+
+```powershell
+dotnet build .\LoginLineup.slnx
+dotnet run --project .\LoginLineup.csproj
+```
+
+You can also open `LoginLineup.slnx` in Visual Studio and run the `LoginLineup` project.
+
+## Organise your startup apps
+
+1. Click **New List**, give it a name, and drag apps from the **Enabled** or **Disabled** Windows startup list on the left into the card on the right.
+2. Drag apps within a card to reorder them. Use **List up** and **List down** to change the priority of the cards.
+3. Turn on **Run at sign-in** for lists you always want to run. Other lists appear as choices in the sign-in window. To run one on a timer, enable **Auto-start in** and choose a delay. Its countdown continues even if you choose another list.
+
+When you put an app in a list, LoginLineup remembers its Windows startup setting and disables Windows’ own launch if it was enabled. Removing the app from its last list restores the remembered setting. Use **Run All** on a card to launch its apps from the main window.
+
+## Wait for Calm
+
+Enable **Wait for Calm** on a list to pace launches both at sign-in and when you click **Run All**. The default live test samples CPU activity every 250 ms and checks a rolling one-second average. It also checks that enough RAM is available.
+
+| Setting in **Options** | Default | What it controls |
+| --- | --- | --- |
+| CPU usage threshold | 20% | How low CPU usage must be for the live test to pass |
+| Calm duration | 1,000 ms | How long the CPU and RAM conditions must hold |
+| Minimum available RAM | 512 MB | How much physical RAM must be available |
+| Maximum wait per app | 30 seconds | How long LoginLineup waits for calm before launching the next app anyway |
+
+After collecting benchmark results, choose **Use benchmark results** under **Wait for Calm method** to pace launches using each app’s measured time to calm. The sign-in window shows the planned wait. Apps without a usable result use the live test.
+
+## Benchmark
+
+1. Click **Benchmark** in the main window. LoginLineup schedules a benchmark for your next Windows sign-in. Choose **Yes** to restart now or **No** to leave it scheduled.
+2. At sign-in, LoginLineup benchmarks eligible apps from your lists one at a time, in saved priority order. It skips apps that are already running or still set to launch through Windows Startup.
+3. When the benchmark finishes, LoginLineup restores normal sign-in behaviour and opens the main window. Check the **Benchmark** column for results and hover over a result for details.
+
+The benchmark measures how long the machine takes to return to calm after each launch, then watches for another two seconds to catch a rebound. Results include private RAM at calm, peak sampled RAM, CPU time, and thread count when the app’s process can be identified. If calm isn’t reached before the timeout, the result is marked **Timed out**.
