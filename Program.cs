@@ -2,6 +2,8 @@ namespace LoginLineup;
 
 internal static class Program
 {
+    internal static Icon WindowIcon { get; } = new(typeof(Program), "LoginLineup.ico");
+
     /// <summary>
     ///  The main entry point for the application.
     /// </summary>

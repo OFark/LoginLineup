@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Assets/LoginLineup.ico</ApplicationIcon>
     <DefaultItemExcludes>$(DefaultItemExcludes);Setup/**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -14,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="LoginLineup.LoginLineup.ico" />
     <Compile Update="Forms/Main/Form1.cs" SubType="Form" />
     <Compile Update="Forms/Main/Form1.Designer.cs;Forms/Main/Form1.RunningStatus.cs;Forms/Main/Form1.StartupLists.cs;Forms/Main/Form1.Window.cs"
              DependentUpon="Form1.cs" SubType="Code" />

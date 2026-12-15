@@ -24,6 +24,7 @@ internal sealed class BenchmarkPrompt : Form
         this.settings = settings;
         this.store = store;
         Text = "LoginLineup Benchmark";
+        Icon = Program.WindowIcon;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(855, 450);
         MinimumSize = new Size(680, 300);

@@ -8,6 +8,7 @@ public partial class Form1
     private void InitializeWindowPresentation()
     {
         Text = $"{Text} {ThisAssembly.AssemblyInformationalVersion}";
+        Icon = Program.WindowIcon;
 
         if (startupSplit.Panel1.Controls["startupGroups"] is SplitContainer groups)
         {

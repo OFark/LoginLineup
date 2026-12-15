@@ -49,6 +49,7 @@ internal sealed class StartupModePrompt : Form
         }
 
         Text = "LoginLineup Startup";
+        Icon = Program.WindowIcon;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(830, 420);
         MinimumSize = new Size(660, 310);

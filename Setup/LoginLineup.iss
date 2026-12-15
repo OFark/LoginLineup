@@ -17,6 +17,7 @@ MinVersion=10.0.19045
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputBaseFilename=LoginLineup-Setup-{#AppVersion}
+SetupIconFile=..\Assets\LoginLineup.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2
 SolidCompression=yes
