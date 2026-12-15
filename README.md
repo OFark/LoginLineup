@@ -25,7 +25,7 @@ dotnet msbuild .\Setup\LoginLineup.Setup.proj
 
 The setup project looks for `ISCC.exe` in the standard per-user and machine-wide install folders, then on `PATH`. For a custom location, pass its full path with `-p:InnoSetupCompiler="C:\path\to\ISCC.exe"`.
 
-The build creates `Setup\bin\Release\LoginLineup-Setup-<version>.exe`. Run it to install LoginLineup for the current Windows user. It adds a Start menu shortcut and offers an optional desktop shortcut. The Windows x64 package includes the .NET runtime.
+The build creates `Setup\bin\Release\LoginLineup-Setup-<version>.exe`. Run it to install LoginLineup for the current Windows user. It adds a Start menu shortcut and offers an optional desktop shortcut. Select **Run LoginLineup now** on the final page to open the app when you click **Finish**. The Windows x64 package includes the .NET runtime.
 
 Set the base version in `version.json`. Nerdbank.GitVersioning versions the build from that file and the Git history. The main window title and installer filename show the three-part version.
 
