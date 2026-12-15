@@ -59,3 +59,12 @@ After collecting benchmark results, choose **Use benchmark results** under **Wai
 3. When the benchmark finishes, LoginLineup restores normal sign-in behaviour and opens the main window. Check the **Benchmark** column for results and hover over a result for details.
 
 The benchmark measures how long the machine takes to return to calm after each launch, then watches for another two seconds to catch a rebound. Results include private RAM at calm, peak sampled RAM, CPU time, and thread count when the app’s process can be identified. If calm isn’t reached before the timeout, the result is marked **Timed out**.
+
+## Licence
+
+LoginLineup is source-available under your choice of two licences.
+
+- [PolyForm Noncommercial 1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0.txt) allows noncommercial use, modification, and sharing. You can share free forks for noncommercial purposes. Include the applicable licence terms with the copies you share.
+- [PolyForm Internal Use 1.0.0](LICENSE-PolyForm-Internal-Use-1.0.0.txt) allows businesses to run and modify LoginLineup for their own internal operations.
+
+Selling LoginLineup or a modified version, or bundling its code in a paid product, requires prior permission from the LoginLineup copyright holder.
