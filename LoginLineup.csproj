@@ -10,9 +10,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Nerdbank.GitVersioning" Version="3.10.94" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- These Form1 partials can get empty .resx files from the WinForms designer.
          Form1.resx is the shared resource file for the form. -->
     <EmbeddedResource Remove="Form1.RunningStatus.resx;Form1.StartupLists.resx;Form1.Window.resx" />
   </ItemGroup>
+
+  <Target Name="SetProductDisplayVersion" AfterTargets="GetBuildVersion">
+    <PropertyGroup>
+      <AssemblyInformationalVersion>$(BuildVersion3Components)</AssemblyInformationalVersion>
+    </PropertyGroup>
+  </Target>
 
 </Project>

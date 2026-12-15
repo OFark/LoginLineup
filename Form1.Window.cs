@@ -7,6 +7,8 @@ public partial class Form1
 
     private void InitializeWindowPresentation()
     {
+        Text = $"{Text} {ThisAssembly.AssemblyInformationalVersion}";
+
         if (startupSplit.Panel1.Controls["startupGroups"] is SplitContainer groups)
         {
             groups.FixedPanel = FixedPanel.Panel1;
