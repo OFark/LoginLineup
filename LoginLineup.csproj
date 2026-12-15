@@ -14,9 +14,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Forms/Main/Form1.cs" SubType="Form" />
+    <Compile Update="Forms/Main/Form1.Designer.cs;Forms/Main/Form1.RunningStatus.cs;Forms/Main/Form1.StartupLists.cs;Forms/Main/Form1.Window.cs"
+             DependentUpon="Form1.cs" SubType="Code" />
+
     <!-- These Form1 partials can get empty .resx files from the WinForms designer.
          Form1.resx is the shared resource file for the form. -->
-    <EmbeddedResource Remove="Form1.RunningStatus.resx;Form1.StartupLists.resx;Form1.Window.resx" />
+    <EmbeddedResource Remove="Forms/Main/Form1.RunningStatus.resx;Forms/Main/Form1.StartupLists.resx;Forms/Main/Form1.Window.resx" />
   </ItemGroup>
 
   <Target Name="SetProductDisplayVersion" AfterTargets="GetBuildVersion">
