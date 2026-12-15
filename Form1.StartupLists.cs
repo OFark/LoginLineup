@@ -343,9 +343,18 @@ public partial class Form1
         };
         var listUp = new Button { Text = "List up", AccessibleName = $"Move {list.Name} up", AutoSize = true, Enabled = position > 0 };
         var listDown = new Button { Text = "List down", AccessibleName = $"Move {list.Name} down", AutoSize = true, Enabled = position < startupLists.Count - 1 };
+        var deleteList = new Button { Text = "Delete list", AccessibleName = $"Delete list {list.Name}", AutoSize = true };
         listUp.Click += (_, _) => MoveStartupList(list.Id, position - 1);
         listDown.Click += (_, _) => MoveStartupList(list.Id, position + 1);
-        listActions.Controls.AddRange([signIn, waitForCalm, listUp, listDown]);
+        deleteList.Click += (_, _) =>
+        {
+            if (MessageBox.Show(this, $"Delete “{list.Name}” and remove all apps from this list?", "Delete list",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            {
+                SaveLists(startupLists.Where(candidate => candidate.Id != list.Id).ToArray());
+            }
+        };
+        listActions.Controls.AddRange([signIn, waitForCalm, listUp, listDown, deleteList]);
         waitForCalm.CheckedChanged += (_, _) =>
         {
             var updated = list with { WaitForCalm = waitForCalm.Checked };
@@ -641,7 +650,7 @@ public partial class Form1
         SaveLists(startupLists.Select(list => list.Id == updated.Id ? updated : list).ToArray(),
             updated.Id, index, render);
 
-    private bool SaveLists(IReadOnlyList<StartupList> updated, Guid focus, int? index = null, bool render = true)
+    private bool SaveLists(IReadOnlyList<StartupList> updated, Guid? focus = null, int? index = null, bool render = true)
     {
         var previouslyAssigned = GetAssignedStartupKeys(startupLists);
         var changedAssignments = GetAssignedStartupKeys(updated);
