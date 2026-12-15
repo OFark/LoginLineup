@@ -5,8 +5,10 @@
     <PublishDirectory>$(MSBuildThisFileDirectory)obj\publish</PublishDirectory>
     <InstallerOutputDirectory>$(MSBuildThisFileDirectory)bin\$(Configuration)</InstallerOutputDirectory>
     <InstallerScript>$(MSBuildThisFileDirectory)LoginLineup.iss</InstallerScript>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and Exists('$(LocalAppData)\Programs\Inno Setup 7\ISCC.exe')">$(LocalAppData)\Programs\Inno Setup 7\ISCC.exe</InnoSetupCompiler>
     <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and Exists('$(ProgramW6432)\Inno Setup 7\ISCC.exe')">$(ProgramW6432)\Inno Setup 7\ISCC.exe</InnoSetupCompiler>
     <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and Exists('$(MSBuildProgramFiles32)\Inno Setup 7\ISCC.exe')">$(MSBuildProgramFiles32)\Inno Setup 7\ISCC.exe</InnoSetupCompiler>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and Exists('$(LocalAppData)\Programs\Inno Setup 6\ISCC.exe')">$(LocalAppData)\Programs\Inno Setup 6\ISCC.exe</InnoSetupCompiler>
     <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and Exists('$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe')">$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe</InnoSetupCompiler>
     <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == ''">ISCC.exe</InnoSetupCompiler>
   </PropertyGroup>

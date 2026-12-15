@@ -23,7 +23,7 @@ With the [Inno Setup compiler](https://jrsoftware.org/inno-setup/downloads) avai
 dotnet msbuild .\Setup\LoginLineup.Setup.proj
 ```
 
-If `ISCC.exe` is in a custom location, pass its full path with `-p:InnoSetupCompiler="C:\path\to\ISCC.exe"`.
+The setup project looks for `ISCC.exe` in the standard per-user and machine-wide install folders, then on `PATH`. For a custom location, pass its full path with `-p:InnoSetupCompiler="C:\path\to\ISCC.exe"`.
 
 The build creates `Setup\bin\Release\LoginLineup-Setup-<version>.exe`. Run it to install LoginLineup for the current Windows user. It adds a Start menu shortcut and offers an optional desktop shortcut. The Windows x64 package includes the .NET runtime.
 
