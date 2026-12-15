@@ -15,6 +15,20 @@ dotnet run --project .\LoginLineup.csproj
 
 You can also open `LoginLineup.slnx` in Visual Studio and run the `LoginLineup` project.
 
+## Build the installer
+
+With the [Inno Setup compiler](https://jrsoftware.org/inno-setup/downloads) available, run this from the repository root.
+
+```powershell
+dotnet msbuild .\Setup\LoginLineup.Setup.proj
+```
+
+If `ISCC.exe` is in a custom location, pass its full path with `-p:InnoSetupCompiler="C:\path\to\ISCC.exe"`.
+
+The build creates `Setup\bin\Release\LoginLineup-Setup.exe`. Run it to install LoginLineup for the current Windows user. It adds a Start menu shortcut and offers an optional desktop shortcut. The Windows x64 package includes the .NET runtime.
+
+Before uninstalling, remove apps from your LoginLineup lists if you want Windows to restore their previous startup settings.
+
 ## Organise your startup apps
 
 1. Click **New List**, give it a name, and drag apps from the **Enabled** or **Disabled** Windows startup list on the left into the card on the right.

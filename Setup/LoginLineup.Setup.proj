@@ -1,0 +1,23 @@
+<Project DefaultTargets="Build">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <AppProject>$(MSBuildThisFileDirectory)..\LoginLineup.csproj</AppProject>
+    <PublishDirectory>$(MSBuildThisFileDirectory)obj\publish</PublishDirectory>
+    <InstallerOutputDirectory>$(MSBuildThisFileDirectory)bin\$(Configuration)</InstallerOutputDirectory>
+    <InstallerScript>$(MSBuildThisFileDirectory)LoginLineup.iss</InstallerScript>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and Exists('$(ProgramW6432)\Inno Setup 7\ISCC.exe')">$(ProgramW6432)\Inno Setup 7\ISCC.exe</InnoSetupCompiler>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and Exists('$(MSBuildProgramFiles32)\Inno Setup 7\ISCC.exe')">$(MSBuildProgramFiles32)\Inno Setup 7\ISCC.exe</InnoSetupCompiler>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and Exists('$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe')">$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe</InnoSetupCompiler>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == ''">ISCC.exe</InnoSetupCompiler>
+  </PropertyGroup>
+
+  <Target Name="PublishApplication">
+    <RemoveDir Directories="$(MSBuildThisFileDirectory)obj\publish" />
+    <Exec Command='dotnet publish &quot;$(AppProject)&quot; --configuration &quot;$(Configuration)&quot; --runtime win-x64 --self-contained --artifacts-path &quot;$(MSBuildThisFileDirectory)obj\artifacts&quot; --output &quot;$(PublishDirectory)&quot; -p:DebugType=None' />
+  </Target>
+
+  <Target Name="Build" DependsOnTargets="PublishApplication">
+    <MakeDir Directories="$(InstallerOutputDirectory)" />
+    <Exec Command='&quot;$(InnoSetupCompiler)&quot; &quot;/DPublishDir=$(PublishDirectory)&quot; &quot;/O$(InstallerOutputDirectory)&quot; &quot;$(InstallerScript)&quot;' />
+  </Target>
+</Project>

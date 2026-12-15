@@ -1,0 +1,33 @@
+#define AppName "LoginLineup"
+#define AppExe "LoginLineup.exe"
+#define AppVersion GetVersionNumbersString(PublishDir + "\" + AppExe)
+
+[Setup]
+AppId={{50A08562-7B2C-407C-A311-FAF989C032CA}
+AppName={#AppName}
+AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
+DefaultDirName={localappdata}\Programs\{#AppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+MinVersion=10.0.19045
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputBaseFilename=LoginLineup-Setup
+UninstallDisplayIcon={app}\{#AppExe}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
+
+[Files]
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon

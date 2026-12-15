@@ -1,3 +1,7 @@
 <Solution>
+  <Folder Name="/Setup/">
+    <File Path="Setup/LoginLineup.Setup.proj" />
+    <File Path="Setup/LoginLineup.iss" />
+  </Folder>
   <Project Path="LoginLineup.csproj" />
 </Solution>
