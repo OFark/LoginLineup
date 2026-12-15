@@ -1,0 +1,54 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-installer:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install Inno Setup 7.1.1
+        shell: pwsh
+        run: |
+          $download = Join-Path $env:RUNNER_TEMP 'innosetup-7.1.1-x64.exe'
+          $compilerDir = Join-Path $env:RUNNER_TEMP 'Inno Setup'
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+          $expectedHash = '8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0'
+          Invoke-WebRequest -Uri $url -OutFile $download
+          if ((Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash -ne $expectedHash) {
+            throw 'The Inno Setup download did not match its published SHA-256 hash.'
+          }
+
+          $installArgs = @('/PORTABLE=1', '/CURRENTUSER', '/NOICONS', '/VERYSILENT',
+            '/SUPPRESSMSGBOXES', '/NORESTART', ('/DIR="{0}"' -f $compilerDir))
+          $install = Start-Process -FilePath $download -ArgumentList $installArgs -WindowStyle Hidden -Wait -PassThru
+          $compiler = Join-Path $compilerDir 'ISCC.exe'
+          if ($install.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
+            throw "Inno Setup installation failed (exit code $($install.ExitCode))."
+          }
+          "INNO_SETUP_COMPILER=$compiler" >> $env:GITHUB_ENV
+
+      - name: Build the versioned installer
+        shell: pwsh
+        run: dotnet msbuild .\Setup\LoginLineup.Setup.proj "-p:InnoSetupCompiler=$env:INNO_SETUP_COMPILER"
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v7
+        with:
+          path: Setup/bin/Release/LoginLineup-Setup-*.exe
+          archive: false
+          if-no-files-found: error

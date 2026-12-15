@@ -29,6 +29,8 @@ The build creates `Setup\bin\Release\LoginLineup-Setup-<version>.exe`. Run it to
 
 Set the base version in `version.json`. Nerdbank.GitVersioning versions the build from that file and the Git history. The main window title and installer filename show the three-part version.
 
+The **Build Windows installer** workflow runs on pushes to `main`. You can also run it manually from the repository’s **Actions** tab. Download the versioned `.exe` from the completed run’s **Artifacts** section.
+
 Before uninstalling, remove apps from your LoginLineup lists if you want Windows to restore their previous startup settings.
 
 ## Organise your startup apps
