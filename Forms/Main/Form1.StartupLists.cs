@@ -26,9 +26,14 @@ public partial class Form1
     private bool listActionInProgress;
     private bool refreshAfterDrag;
     private Point? startupDragStart;
-    private StartupListItem? startupDragItem;
+    private object? startupDragItem;
 
     private sealed record ListDrag(StartupListItem Item, Guid? ListId);
+
+    private sealed class CardAppList : ListView
+    {
+        public CardAppList() => DoubleBuffered = true;
+    }
 
     private void InitializeStartupLists()
     {
@@ -265,7 +270,7 @@ public partial class Form1
             control.Dispose();
         }
 
-        Control? focusControl = null;
+        ListView? focusControl = null;
         if (startupLists.Count == 0)
         {
             cards.Controls.Add(new Label { AutoSize = true, Text = "Create a list, then drag apps here from the left." });
@@ -278,12 +283,6 @@ public partial class Form1
             cards.Controls.Add(card);
             if (list.Id == focusList)
             {
-                if (selectedIndex is int index && index >= 0 && index < appList.Items.Count)
-                {
-                    appList.Items[index].Selected = true;
-                    appList.Items[index].EnsureVisible();
-                }
-
                 focusControl = appList;
             }
         }
@@ -295,7 +294,16 @@ public partial class Form1
         {
             cards.ScrollControlIntoView(focusControl);
             focusControl.Focus();
+            if (selectedIndex is int index && index >= 0 && index < focusControl.Items.Count)
+            {
+                var item = focusControl.Items[index];
+                item.Selected = true;
+                item.Focused = true;
+                item.EnsureVisible();
+            }
         }
+
+        cards.Invalidate(invalidateChildren: true);
     }
 
     private (GroupBox Card, ListView Apps) CreateCard(StartupList list, int position)
@@ -397,7 +405,7 @@ public partial class Form1
             Width = 66,
             Enabled = autoStart.Enabled && autoStart.Checked
         };
-        var delayLabel = new Label { Text = "seconds after sign-in window opens", AutoSize = true, Anchor = AnchorStyles.Left };
+        var delayLabel = new Label { Text = "seconds if no list is chosen", AutoSize = true, Anchor = AnchorStyles.Left };
         autoStartOptions.Controls.AddRange([autoStart, delay, delayLabel]);
         autoStart.CheckedChanged += (_, _) =>
         {
@@ -420,7 +428,7 @@ public partial class Form1
             }
         };
 
-        var appList = new ListView
+        var appList = new CardAppList
         {
             Name = CardAppListName,
             AccessibleName = $"Apps in {list.Name}",
@@ -474,7 +482,7 @@ public partial class Form1
             appList.Items.Add(row);
         }
 
-        appList.Height = (appList.Font.Height + 4) * Math.Clamp(list.Items.Count, 3, 9) + 24;
+        int appListHeight = (appList.Font.Height + 4) * Math.Clamp(list.Items.Count, 3, 9) + 24;
         int SelectedIndex() => appList.SelectedIndices.Count == 0 ? -1 : appList.SelectedIndices[0];
         var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
         var up = new Button { Text = "Move up", AutoSize = true, Enabled = false };
@@ -506,17 +514,24 @@ public partial class Form1
             }
         };
 
+        int appRow = list.Items.Count == 0 ? 3 : 2;
+        layout.RowCount = appRow + 2;
+        for (int row = 0; row < layout.RowCount; row++)
+        {
+            layout.RowStyles.Add(row == appRow ? new RowStyle(SizeType.Absolute, appListHeight) : new RowStyle(SizeType.AutoSize));
+        }
+
         layout.Controls.Add(listActions, 0, 0);
-        layout.Controls.Add(autoStartOptions);
+        layout.Controls.Add(autoStartOptions, 0, 1);
         if (list.Items.Count == 0)
         {
             var hint = new Label { Text = "Drop apps here", AutoSize = true };
-            layout.Controls.Add(hint);
+            layout.Controls.Add(hint, 0, 2);
             AttachCardDrop(hint, card, list.Id, appList);
         }
 
-        layout.Controls.Add(appList);
-        layout.Controls.Add(actions);
+        layout.Controls.Add(appList, 0, appRow);
+        layout.Controls.Add(actions, 0, appRow + 1);
         card.Controls.Add(layout);
         FitCardHeight();
         AttachCardDrop(card, card, list.Id, appList);
@@ -699,10 +714,10 @@ public partial class Form1
     {
         startupDragStart = null;
         if (sender is DataGridView grid && e.Button == MouseButtons.Left && e.RowIndex >= 0 && e.ColumnIndex >= 0 &&
-            grid.Rows[e.RowIndex].Tag is StartupApp app)
+            grid.Rows[e.RowIndex].Tag is StartupApp or LogonTask)
         {
             startupDragStart = grid.PointToClient(Cursor.Position);
-            startupDragItem = StartupListItem.FromApp(app);
+            startupDragItem = grid.Rows[e.RowIndex].Tag;
         }
     }
 
@@ -712,7 +727,15 @@ public partial class Form1
             DragThresholdPassed(start, e.Location))
         {
             startupDragStart = null;
-            BeginListDrag(grid, new ListDrag(item, null), DragDropEffects.Copy | DragDropEffects.Move);
+            if (item is StartupApp app)
+            {
+                BeginListDrag(grid, new ListDrag(StartupListItem.FromApp(app), null), DragDropEffects.Copy | DragDropEffects.Move);
+            }
+            else if (item is LogonTask task && CanChangeScheduledTaskState(task.Path, !task.Enabled))
+            {
+                activeScheduledTaskDrag = task.Path;
+                PerformStartupDrag(grid, task.Name, DragDropEffects.Move);
+            }
         }
     }
 
@@ -751,6 +774,7 @@ public partial class Form1
         finally
         {
             activeDrag = null;
+            activeScheduledTaskDrag = null;
             activeCardDrag = null;
             if (refreshAfterDrag)
             {

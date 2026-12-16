@@ -15,6 +15,7 @@ public partial class Form1 : Form
         InitializeComponent();
         InitializeStartupGroups();
         InitializeStartupLists();
+        InitializeScheduledTasks();
     }
 
     private void InitializeStartupGroups()
@@ -167,6 +168,8 @@ public partial class Form1 : Form
             }
         }
 
+        var selectedTaskRow = RenderScheduledTaskRows(selectedKey);
+        selectedRow ??= selectedTaskRow;
         startupList.ClearSelection();
         disabledStartupList.ClearSelection();
         if (selectedRow?.DataGridView is { } selectedGrid)
@@ -178,10 +181,10 @@ public partial class Form1 : Form
 
         if (startupInventoryLoaded)
         {
-            startupStatus.Text = startupWarnings ?? (startupApps.Count == 0
-                ? "No startup apps found."
-                : "All startup apps are assigned to lists.");
-            startupStatus.Visible = startupWarnings is not null ||
+            string[] warnings = new[] { startupWarnings, scheduledTasksWarning }.OfType<string>().ToArray();
+            startupStatus.Text = warnings.Length > 0 ? string.Join(Environment.NewLine, warnings)
+                : startupApps.Count == 0 ? "No startup apps found." : "All startup apps are assigned to lists.";
+            startupStatus.Visible = warnings.Length > 0 ||
                 startupList.Rows.Count == 0 && disabledStartupList.Rows.Count == 0;
         }
     }
@@ -343,7 +346,16 @@ public partial class Form1 : Form
         control.DragDrop += (_, e) =>
         {
             e.Effect = GetStartupStateDropEffect(enabled);
-            if (e.Effect == DragDropEffects.Move && activeDrag is { } drag)
+            if (e.Effect != DragDropEffects.Move)
+            {
+                return;
+            }
+
+            if (activeScheduledTaskDrag is { } taskPath)
+            {
+                BeginInvoke(async () => await ChangeScheduledTaskStateAsync(taskPath, enabled));
+            }
+            else if (activeDrag is { } drag)
             {
                 BeginInvoke(async () => await ChangeStartupGroupAsync(drag.Item.Key, enabled));
             }
@@ -352,6 +364,11 @@ public partial class Form1 : Form
 
     private DragDropEffects GetStartupStateDropEffect(bool enabled)
     {
+        if (activeScheduledTaskDrag is { } path)
+        {
+            return CanChangeScheduledTaskState(path, enabled) ? DragDropEffects.Move : DragDropEffects.None;
+        }
+
         return activeDrag is { ListId: null } drag && CanChangeStartupGroup(drag.Item.Key, enabled)
             ? DragDropEffects.Move : DragDropEffects.None;
     }

@@ -32,6 +32,7 @@ internal sealed class StartupModePrompt : Form
     private readonly CheckBox automaticallyClose = new() { Text = "Automatically close", AutoSize = true };
     private TimeSpan? finishedAt;
     private bool processing;
+    private bool choiceMade;
 
     public bool AutomaticallyClose => automaticallyClose.Checked;
 
@@ -153,23 +154,26 @@ internal sealed class StartupModePrompt : Form
 
     private void UpdateCountdowns()
     {
-        // If several deadlines pass while the window is busy, queue the earliest first.
-        foreach (var choice in choices.Where(choice => !choice.Queued && choice.Delay.HasValue).OrderBy(choice => choice.Delay))
+        if (!choiceMade)
         {
-            int remaining = (int)Math.Ceiling(choice.Delay!.Value - elapsed.Elapsed.TotalSeconds);
-            if (remaining <= 0)
+            // If several deadlines pass together, use the earliest, breaking ties by list order.
+            var timers = choices.Where(choice => choice.Delay.HasValue).OrderBy(choice => choice.Delay);
+            double seconds = elapsed.Elapsed.TotalSeconds;
+            foreach (var choice in timers)
             {
-                QueueChoice(choice);
-            }
-            else
-            {
+                int remaining = (int)Math.Ceiling(choice.Delay!.Value - seconds);
+                if (remaining <= 0)
+                {
+                    QueueChoice(choice);
+                    break;
+                }
+
                 choice.Button.Text = ChoiceText(choice, remaining);
             }
         }
 
         if (AutomaticallyClose && !processing && finishedAt is { } finished && elapsed.Elapsed - finished >= CloseDelay &&
-            choices.All(choice => choice.Queued || !choice.Delay.HasValue) &&
-            (choices.Count == 0 || choices.Any(choice => choice.Queued)))
+            (choices.Count == 0 || choiceMade))
         {
             Close();
         }
@@ -184,6 +188,15 @@ internal sealed class StartupModePrompt : Form
         if (choice.Queued)
         {
             return;
+        }
+
+        if (!choiceMade)
+        {
+            choiceMade = true;
+            foreach (var option in choices.Where(option => option.Delay.HasValue))
+            {
+                option.Button.Text = ChoiceText(option, null);
+            }
         }
 
         choice.Queued = true;

@@ -37,9 +37,11 @@ Before uninstalling, remove apps from your LoginLineup lists if you want Windows
 
 1. Click **New List**, give it a name, and drag apps from the **Enabled** or **Disabled** Windows startup list on the left into the card on the right.
 2. Drag apps within a card to reorder them. Use **List up** and **List down** to change the priority of the cards.
-3. Turn on **Run at sign-in** for lists you always want to run. Other lists appear as choices in the sign-in window. To run one on a timer, enable **Auto-start in** and choose a delay. Its countdown continues even if you choose another list.
+3. Turn on **Run at sign-in** for lists you always want to run. Other lists appear as choices in the sign-in window. To set a fallback, enable **Auto-start in** and choose a delay. Choosing any list cancels the countdowns. If you leave the window untouched, the first countdown to expire runs its list.
 
 When you put an app in a list, LoginLineup remembers its Windows startup setting and disables Windows’ own launch if it was enabled. Removing the app from its last list restores the remembered setting. Use **Run All** on a card to launch its apps from the main window.
+
+LoginLineup manages Startup folders, registry Run entries, and packaged app startup tasks. If a packaged app’s startup name looks unfamiliar, hover over **User App** to see its package identity. Windows can also reopen apps through **Settings > Accounts > Sign-in options > Automatically save my restartable apps and restart them when I sign back in**. Use [Microsoft Sysinternals Autoruns](https://learn.microsoft.com/sysinternals/downloads/autoruns) to inspect other launch sources such as scheduled tasks and services.
 
 ## Wait for Calm
 
